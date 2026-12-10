@@ -33,11 +33,13 @@ The approach is validated on synthetic data with known ground truth and applied 
 │   ├── fitting.py       # Pseudo-Voigt / Lorentzian fitting (differentiable log-pdf, L-BFGS)
 │   ├── losses.py        # MMD², L2, Wasserstein-1 distribution losses
 │   ├── implicit.py      # Implicit differentiation through the L-BFGS fit
+│   ├── gregor_data.py   # Loader for Gregor's ml_fit_data count-window pickles
+│   ├── gregor/          # Gregor's reference fitter (ple_tools.py)
 │   └── utils.py         # Data loading helpers
-├── notebooks/           # Numbered chapters (01 → 24), grouped in ordered folders — see below
+├── notebooks/           # Active series (26 → …); series 01–25 archived under archive/series_01-25/
 ├── agent-guided-hypopt/ # Agent-guided hyperparameter optimization campaigns (experiment_N)
 ├── data/
-│   ├── raw_data/        # Experimental PLE measurements (1 nW & 3 nW) + data description
+│   ├── raw_data/        # PLE measurements + gregor_2026-12/ (pre-fit photon-count pickles)
 │   └── processed/       # Preprocessed linewidth table + bootstrap results
 ├── docs/                # Reference papers
 ├── notes/               # Project journal (JOURNAL.md) and presentations
@@ -49,6 +51,10 @@ The approach is validated on synthetic data with known ground truth and applied 
 ---
 
 ## Notebooks
+
+> **Series 01–25 relocated** (Dec 2026): the numbered folders below now live under
+> `archive/series_01-25/` (paths are relative to that root). Active work resumes at
+> series 26 in `notebooks/26_newdata/`.
 
 The notebooks are organized as numbered chapters, kept in **ordered folders that follow the numbering** so the directory listing reads in the same order as the sequence: `01-06_foundations/`, `07-11_methods/`, `12a-12d_joint-opt/`, `13-14_real-data-diag/`, `15-16_sweeps/`, `17_playground/`, `18_failure-analysis/`, `19_identifiability/`, `20_realdata_agentic_optimization/`, `21_realdata_supervised_optimization/`, `22_distribution_dynamics/`, `23_fisher_uncertainties/`, `24_realdata_accuracy/`. Superseded copies (legacy `-executed`/`-output` twins) live under `archive/notebooks/`. When several notebooks share a number they are variants or experiments of the same idea, so each number gets a single description.
 
@@ -172,6 +178,16 @@ Fisher / Cramér-Rao uncertainty analysis of the KDE model (experiment_6 trial_0
 
 The large accuracy campaign: five phases — μ travel control, the σ channel, uncertainty honesty, the forward model, and combination/verification — one named change per notebook. Baseline 24a = 0.0811 → best **24aa** = 0.0651 (confirmed by 24ab). Closed 2026-09-27 with **FM#6** (the Lorentzian line-shape gap) named as the open problem. Full ladder and final summary in `SUMMARY.md`.
 
+### 25 — Fisher uncertainties / bandwidth (25a–25d)
+`archive/series_01-25/25_fisher_uncertainty/25a.ipynb` … `25d.ipynb`
+
+Pivot to the uncertainty itself: 25a shows σ_γ swings ~1000× with the KDE bandwidth; 25b–25d try a bandwidth-free one-Gaussian / Gaussian-summary estimator. Verdict so far: the KDE gives good points but fragile errors; the Gaussian summary sheds the bandwidth but is a biased optimizer target (25c overshoots, 25d undershoots).
+
+### 26 — Gregor's pre-fit photon-count data (26a…)
+`notebooks/26_newdata/26a-eda.ipynb`
+
+New real data (Dec 2026): instead of per-line (FWHM, σ_fit), Gregor delivered the raw photon counts around each line's resonance — 14 pickles `ml_fit_data_{1nW,3nW}_trans_{05..100}.p`, each `(N_lines, 75)` integer counts on a ±75 MHz / 2 MHz grid, center-aligned only. This bypasses the line fit entirely, attacking FM#6/FM#8 at the data level. 26a is the EDA.
+
 ### AG-HYPOPT — agent-guided hyperparameter optimization
 `agent-guided-hypopt/experiment_N/` (one self-contained folder per experiment)
 
@@ -188,7 +204,7 @@ Agent-guided TPE hyperparameter optimization: the TPE proposes candidate configu
 
 **Open problem — FM#6**: the residual high-transmission μ bias and the low-transmission γ deficit are a line-shape gap — the real scans are fitted with Voigt profiles while the simulator is Lorentzian-only. Series 19 and 24 showed no optimizer change touches it; it needs a forward-model fix.
 
-**Next — series 25** (roadmap in `notebooks/24_realdata_accuracy/SERIES_STATE.md`): fix the D2 σ-surrogate plumbing, attack FM#6 at the simulator level (pseudo-Voigt / per-scan heterogeneity / count model), report bias-corrected intervals by default, and use a random (not transmission-based) held-out split.
+**Next — series 26** (Gregor's pre-fit count data): the Dec-2026 delivery replaces the per-line (FWHM, σ_fit) target with the raw photon counts around each line's resonance (`data/raw_data/gregor_2026-12/ml_fit_data/`), so FM#6/FM#8 can be attacked at the data level — build a count-level likelihood (26a is the EDA; 26b the simulator-vs-data check).
 
 ### Series index
 
@@ -207,6 +223,8 @@ Agent-guided TPE hyperparameter optimization: the TPE proposes candidate configu
 | 22 | Distribution dynamics; 22g σ-calibration | exploratory (22g reused) | agent |
 | 23 | Fisher uncertainties (CRB / sandwich / bootstrap) | solid | agent |
 | 24 | Real-data accuracy campaign → 24aa best | 24aa = current best | agent (auto) |
+| 25 | Fisher uncertainties; bandwidth-free Gaussian summary | exploratory | agent |
+| 26 | Gregor's pre-fit count data; count-level likelihood | in progress | Anuar + agent |
 | AG-HYPOPT | Agent-guided TPE; baselines exp3_pukky + exp6 trial_07 | canonical baselines | Anuar's idea, mixed |
 
 ---
