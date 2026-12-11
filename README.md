@@ -183,10 +183,10 @@ The large accuracy campaign: five phases — μ travel control, the σ channel, 
 
 Pivot to the uncertainty itself: 25a shows σ_γ swings ~1000× with the KDE bandwidth; 25b–25d try a bandwidth-free one-Gaussian / Gaussian-summary estimator. Verdict so far: the KDE gives good points but fragile errors; the Gaussian summary sheds the bandwidth but is a biased optimizer target (25c overshoots, 25d undershoots).
 
-### 26 — Gregor's pre-fit photon-count data (26a…)
-`notebooks/26_newdata/26a-eda.ipynb`
+### 26 — Gregor's pre-fit photon-count data (01–…)
+`notebooks/26_newdata/01_EDA.ipynb`, `notebooks/26_newdata/02_analytical.ipynb`
 
-New real data (Dec 2026): instead of per-line (FWHM, σ_fit), Gregor delivered the raw photon counts around each line's resonance — 14 pickles `ml_fit_data_{1nW,3nW}_trans_{05..100}.p`, each `(N_lines, 75)` integer counts on a ±75 MHz / 2 MHz grid, center-aligned only. This bypasses the line fit entirely, attacking FM#6/FM#8 at the data level. 26a is the EDA.
+New real data (Dec 2026): instead of per-line (FWHM, σ_fit), Gregor delivered the raw photon counts around each line's resonance — 14 pickles `ml_fit_data_{1nW,3nW}_trans_{05..100}.p`, each `(N_lines, 75)` integer counts on a ±75 MHz / 2 MHz grid, center-aligned only. This bypasses the line fit entirely, attacking FM#6/FM#8 at the data level. 01_EDA is the EDA; 02_analytical fits the closed-form compound-Poisson likelihood (latent count n ~ N(μ,σ) on a truncated-Cauchy line shape + Poisson λ background) with plain autograd — no Monte Carlo in the loss.
 
 ### AG-HYPOPT — agent-guided hyperparameter optimization
 `agent-guided-hypopt/experiment_N/` (one self-contained folder per experiment)
@@ -204,7 +204,7 @@ Agent-guided TPE hyperparameter optimization: the TPE proposes candidate configu
 
 **Open problem — FM#6**: the residual high-transmission μ bias and the low-transmission γ deficit are a line-shape gap — the real scans are fitted with Voigt profiles while the simulator is Lorentzian-only. Series 19 and 24 showed no optimizer change touches it; it needs a forward-model fix.
 
-**Next — series 26** (Gregor's pre-fit count data): the Dec-2026 delivery replaces the per-line (FWHM, σ_fit) target with the raw photon counts around each line's resonance (`data/raw_data/gregor_2026-12/ml_fit_data/`), so FM#6/FM#8 can be attacked at the data level — build a count-level likelihood (26a is the EDA; 26b the simulator-vs-data check).
+**Next — series 26** (Gregor's pre-fit count data): the Dec-2026 delivery replaces the per-line (FWHM, σ_fit) target with the raw photon counts around each line's resonance (`data/raw_data/gregor_2026-12/ml_fit_data/`), so FM#6/FM#8 can be attacked at the data level — build a count-level likelihood (01_EDA is the EDA; 02_analytical the closed-form fit; next: the tail-truncation and dim-line-selection corrections).
 
 ### Series index
 
